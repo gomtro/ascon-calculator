@@ -1,28 +1,40 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="포장 길이, 폭, 두께 또는 면적으로 아스콘 발주량과 덤프트럭 운반 횟수, 마지막 차량 적재량을 계산합니다."><meta property="og:title" content="아스콘 물량 계산기"><meta property="og:description" content="송장별 순중량으로 누적 반입량과 잔여 물량을 계산하세요."><title>아스콘 물량 계산기</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="포장 길이, 폭, 두께 또는 면적으로 아스콘 발주량과 덤프트럭 운반 횟수, 마지막 차량 적재량을 계산합니다."><meta property="og:title" content="아스콘 물량 계산기"><meta property="og:description" content="송장별 잔량과 남은 포장 구간의 추가 주문량을 계산하세요."><title>아스콘 물량 계산기</title>
 <style>
 *{box-sizing:border-box}body{background:#eef2f4;color:#182f42;font:15px/1.5 "Malgun Gothic",sans-serif;letter-spacing:-.035em;margin:0;word-break:keep-all}main{max-width:1010px;padding:4vh 20px;margin:auto}header,.flex,li{display:flex;align-items:center;justify-content:space-between;gap:9px}h1{font-size:clamp(22px,4vw,31px);letter-spacing:-.06em}h2{font-size:18px;margin:0}article{display:grid;grid-template-columns:1.28fr 1fr;gap:18px;align-items:start}section,aside{background:white;padding:26px;border-radius:21px;box-shadow:0 4px 14px #192d4309}aside{background:#132f42;color:white;position:sticky;top:15px}button,input{font:inherit;color:inherit;border:0;border-radius:9px;padding:11px;min-width:0}button{background:#dfe8ed;font-weight:bold;cursor:pointer;font-size:14px}button:hover{filter:brightness(.95)}button:focus-visible,input:focus{outline:2px solid #0ba69e}input{display:block;background:#f6f8fa;border:1px solid #d6dfe5;width:100%;font-size:18px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums}input:invalid{border-color:#ce5424;background:#fff4ec}label{display:block;color:#465d6a;font-weight:bold;font-size:13px}.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:13px 0}[hidden]{display:none!important}.fields:has(>label:first-child[hidden]){grid-template-columns:1fr 1fr}.item{padding:15px 0 7px;border-bottom:1px solid #dce5ec}.item button{font-size:12px;padding:6px 10px;color:#395466;background:#eef4f6}.item button:last-child{color:#9b3923}#add{width:100%;margin:16px 0 26px;color:#096959;background:#def4ef}p,small{color:#526c78;font-size:13px}p{margin:9px 0 0}ul{list-style:none;padding:0}li{margin:12px 0;color:#d2e3ee}b{color:white;font-size:17px}strong{font-size:clamp(34px,5vw,52px);color:#94efd4;letter-spacing:-.05em;overflow-wrap:anywhere}aside span{font-size:22px;color:#94efd4}aside button{background:#94efd4;color:#133447;flex:1}aside button+button{background:#29495d;color:white}hr{border:none;border-bottom:1px solid #456073;margin:20px 0}aside small{color:#c3d6df}aside .flex{margin-top:22px}#warn{color:#ffc599}footer{margin:18px 0;color:#526c78;font-size:13px}svg{width:95px}#manual{width:100%;min-height:150px}button:disabled{opacity:.55;cursor:default}
 @media(max-width:720px){article{grid-template-columns:1fr}main{padding:8px 12px}section,aside{padding:18px}aside{position:static}.fields{gap:6px}input{padding:9px 6px;font-size:16px}label{font-size:12px}.item{padding-top:10px}#add{margin:12px 0 18px}h2{font-size:16px}}
 @media print{body{background:white}button,aside .flex{display:none}article{display:block}section,aside{box-shadow:none;padding:10px;position:static}aside,aside *{background:white!important;color:black!important}.item,aside{break-inside:avoid}}
-#tickets>div{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;align-items:end;margin:12px 0}#tickets input{font-size:16px}#tickets button{color:#923726;padding:11px 8px}#tickets small{grid-column:1/-1}#tickets input[type=text]{font-weight:400}#receive{border-top:1px solid #dce5ec;margin-top:19px;padding-top:19px}#newbill{width:100%;background:#def4ef;color:#096959}#balance{background:#e3f5ee;color:#115446;border-radius:10px;padding:12px;margin:14px 0;font-weight:bold}#balance.over{background:#ffebd5;color:#863815}#balance.bad{background:#ffdedb;color:#902718}#summary{color:#ffd78a}#summary b{color:inherit}#total{font-size:clamp(29px,5vw,45px)}#saveinfo{display:block;margin-top:10px}aside li{margin:9px 0}input{width:100%}@media print{#tickets>div{break-inside:avoid}#saveinfo{display:none}}</style>
+#tickets>div{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;align-items:end;margin:12px 0}#tickets input{font-size:16px}#tickets button{color:#923726;padding:11px 8px}#tickets small{grid-column:1/-1}#tickets input[type=text]{font-weight:400}#receive{border-top:1px solid #dce5ec;margin-top:19px;padding-top:19px}#newbill{width:100%;background:#def4ef;color:#096959}#balance{background:#e3f5ee;color:#115446;border-radius:10px;padding:12px;margin:14px 0;font-weight:bold}#balance.over{background:#ffebd5;color:#863815}#balance.bad{background:#ffdedb;color:#902718}#summary{color:#ffd78a}#summary b{color:inherit}#total{font-size:clamp(29px,5vw,45px)}#saveinfo{display:block;margin-top:10px}aside li{margin:9px 0}input{width:100%}@media print{#tickets>div{break-inside:avoid}#saveinfo{display:none}}nav{display:flex;background:#dce5eb;border-radius:14px;padding:5px;margin-bottom:16px}nav button{flex:1;background:none;font-size:clamp(13px,2vw,16px);padding:12px 2px}nav button[aria-pressed=true]{background:#16394d;color:white}#more{width:100%;color:#0a6658;background:#def4ef;margin:12px 0 24px}#finish .pair{grid-template-columns:1fr 1fr}#finish h2{font-size:17px}#finish em{font-style:normal;color:#ffc986;font-size:14px}#finish .help{padding:12px;background:#eef5f8;border-radius:9px;margin:14px 0}#finish strong{font-size:clamp(32px,5vw,45px)}#finish small{display:block}#finish .actions{margin-top:14px}#manual2{width:100%;height:150px}#excess{color:#ffd198}nav+div[hidden]{display:none}@media print{nav{display:none}}</style>
 <main><header><h1>아스콘 물량 계산기</h1><button id="reset">새 작업</button></header>
-<article><section><h2>포장 구간</h2><p>같은 혼합물을 함께 발주할 구간을 입력하세요.</p>
+<nav><button id="tabA" aria-pressed="true">물량 산출 / 송장 관리</button><button id="tabB" aria-pressed="false">실측 추가 주문</button></nav><div id="plan"><article><section><h2>포장 구간</h2><p>같은 혼합물을 함께 발주할 구간을 입력하세요.</p>
 <div id="rows"></div><button id="add">＋ 구간 추가</button>
 <h2>공통 조건</h2><div class="fields"><label>밀도 (t/㎥)<input required type="number" inputmode="decimal" min="0.000001" step="any" value="2.35" id="density"></label><label>여유율 (%)<input required type="number" inputmode="decimal" min="0" step="any" value="0" id="rate"></label><label>적재량 (t/회)<input required type="number" inputmode="decimal" min="0.000001" step="any" value="25" id="cap"></label></div>
 <p>다짐 후 두께와 현장 배합에 맞는 밀도를 사용하세요. 설계 물량에 이미 할증이 포함됐다면 중복 적용하지 마세요.</p><div id="receive"><h2>송장별 반입량</h2><p>받은 송장 한 장당 순중량을 톤으로 입력하세요. 26,400kg은 26.4t입니다. 빈 줄은 합산하지 않습니다.</p><div id="tickets"></div><button id="newbill">＋ 송장 추가</button><div id="balance" aria-live="polite"></div><small id="saveinfo"></small></div></section>
-<aside aria-live="polite"><div class="flex" style="margin:0"><h2>잔여 물량</h2><svg viewBox="0 0 105 50" aria-hidden="true"><path d="M3 6H64L59 30H18Z" fill="#91edd4"/><path d="M11 11H56M16 17H55M20 23H54" stroke="#388f84" stroke-width="2"/><path d="M68 9H87L100 25V38H14V33H68Z" fill="#f2c575"/><path d="M73 13H85L94 25H73Z" fill="#193547"/><g fill="#142d3e" stroke="#d5e1eb" stroke-width="4"><circle cx="26" cy="39" r="8"/><circle cx="48" cy="39" r="8"/><circle cx="85" cy="39" r="8"/></g></svg></div>
+<aside aria-live="polite"><div class="flex" style="margin:0"><h2>송장 기준 잔여 물량</h2><svg viewBox="0 0 105 50" aria-hidden="true"><path d="M3 6H64L59 30H18Z" fill="#91edd4"/><path d="M11 11H56M16 17H55M20 23H54" stroke="#388f84" stroke-width="2"/><path d="M68 9H87L100 25V38H14V33H68Z" fill="#f2c575"/><path d="M73 13H85L94 25H73Z" fill="#193547"/><g fill="#142d3e" stroke="#d5e1eb" stroke-width="4"><circle cx="26" cy="39" r="8"/><circle cx="48" cy="39" r="8"/><circle cx="85" cy="39" r="8"/></g></svg></div>
 <strong id="total"></strong> <span>톤</span><div id="warn"></div>
-<ul id="summary"><li>목표 물량<b id="target"></b></li><li>누적 반입량<b id="received"></b></li><li>초과 반입량<b id="over"></b></li></ul><hr><ul><li>포장 면적<b></b></li><li>다짐 후 부피<b></b></li><li>순물량<b></b></li><li>여유분<b></b></li></ul><hr><ul><li>남은 운반 횟수<b></b></li><li>마지막 차 적재량<b></b></li></ul><small id="note"></small>
+<ul id="summary"><li>목표 물량<b id="target"></b></li><li>누적 반입량<b id="received"></b></li><li>초과 반입량<b id="over"></b></li></ul><hr><ul><li>포장 면적<b></b></li><li>다짐 후 부피<b></b></li><li>순물량<b></b></li><li>여유분<b></b></li></ul><hr><ul><li>남은 운반 횟수<b></b></li><li>계획상 마지막 차<b></b></li></ul><small id="note"></small>
 <div class="flex"><button id="copy">결과 복사</button><button onclick="print()">인쇄 / PDF</button></div><textarea id="manual" hidden readonly aria-label="복사할 내용"></textarea></aside></article>
-<footer>순물량(t) = 면적(㎡) × 다짐 두께(cm) ÷ 100 × 밀도(t/㎥)<br>발주량은 여유분을 포함합니다. 남은 운반 횟수는 미반입 물량 기준이며, 출발 후 아직 도착하지 않은 차량도 포함합니다.</footer></main>
+<footer>순물량(t) = 면적(㎡) × 다짐 두께(cm) ÷ 100 × 밀도(t/㎥)<br>발주량은 여유분을 포함합니다. 남은 운반 횟수는 미반입 물량 기준이며, 출발 후 아직 도착하지 않은 차량도 포함합니다.</footer></div>
+<div id="finish" hidden><article><section><div class="flex"><h2>남은 포장 구간</h2><button id="demo">예시 보기</button></div>
+<p>아직 포장하지 않은 구간만 입력하세요. 두께는 다짐 후 기준입니다.</p><div id="remaining"></div><button id="more">＋ 남은 구간 추가</button>
+<h2>현장 잔량과 운송 물량</h2>
+<div class="fields pair"><label>피니셔 잔량 (t)<input type="number" min="0" step="0.001" inputmode="decimal" required id="paver" placeholder="없으면 0"></label><label>운송 중 (t)<input type="number" min="0" step="0.001" inputmode="decimal" required id="road" placeholder="없으면 0"></label></div>
+<div class="fields pair"><label>밀도 (t/㎥)<input type="number" min="0.000001" step="any" inputmode="decimal" required id="rho2"></label><label>회당 적재량 (t)<input type="number" min="0.000001" step="any" inputmode="decimal" required id="cap2"></label></div>
+<p>밀도와 적재량은 송장 관리 화면과 공유합니다. 피니셔에 옮긴 물량은 운송 중 물량에서 빼세요.</p>
+<p class="help">같은 시점에 실측한 값을 쓰세요. 이미 도착해 하차를 기다리는 차량이나 미출발 주문이 있으면 추가 주문 전에 별도로 확인하세요.</p><small id="saved2"></small></section>
+<aside aria-live="polite"><h2>실측 기준 추가 주문량</h2><strong id="order">—</strong> <span>톤</span><div><em id="msg2"></em></div>
+<ul><li>남은 면적<b id="leftArea"></b></li><li>필요한 물량<b id="need"></b></li><li>피니셔 잔량<b id="hopper"></b></li><li>운송 중 물량<b id="moving"></b></li></ul><hr>
+<ul><li>예상 초과량<b id="excess"></b></li><li>추가 운반 횟수<b id="trips"></b></li><li>추가 주문 마지막 차<b id="final"></b></li></ul>
+<small>남은 구간의 필요량에서 피니셔 잔량과 운송 중 물량을 뺍니다. 송장 누계와 최초 여유율은 다시 적용하지 않습니다.</small>
+<div class="flex actions"><button id="copy2">결과 복사</button><button onclick="print()">인쇄 / PDF</button></div><textarea id="manual2" hidden readonly aria-label="추가 주문량 결과"></textarea></aside></article></div></main>
 <script>
-const $=id=>document.getElementById(id), rows=$('rows'),num=x=>x.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:3}), list=[...document.querySelectorAll('aside ul:not(#summary) li b')];let result='';
-function append(example=false,stored=null){
+const $=id=>document.getElementById(id), rows=$('rows'),num=x=>x.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:3}), list=[...document.querySelectorAll('#plan aside ul:not(#summary) li b')];let result='';
+function append(example=false,stored=null,dest=rows){
 const d=document.createElement('div');d.className='item';d.innerHTML='<div class="flex"><h2></h2><div><button>면적 직접 입력</button> <button>삭제</button></div></div><div class="fields"></div><small></small>';
 let direct=false;const fields=d.querySelector('.fields');
 ['길이 (m)','폭 (m)','면적 (㎡)','두께 (cm)'].forEach((s,i)=>{fields.insertAdjacentHTML('beforeend','<label>'+s+'<input required type="number" inputmode="decimal" step="any" min="0.000001"></label>');if(example)fields.lastChild.firstElementChild.value=[100,6,600,5][i]});
 const [mode,del]=d.querySelectorAll('button');
 function switchMode(){[...fields.children].forEach((l,i)=>{l.hidden=i===2?!direct:i<2&&direct;l.firstElementChild.disabled=l.hidden});mode.textContent=direct?'길이와 폭 입력':'면적 직접 입력'}
-mode.onclick=()=>{direct=!direct;switchMode();update()};del.onclick=()=>{d.remove();update()};switchMode();if(stored){direct=stored.direct;switchMode();d.querySelectorAll('input').forEach((e,i)=>e.value=stored.values[i])}rows.append(d);if(!loading)update()}
+mode.onclick=()=>{direct=!direct;switchMode();update()};del.onclick=()=>{d.remove();update()};switchMode();if(stored){direct=stored.direct;switchMode();d.querySelectorAll('input').forEach((e,i)=>e.value=stored.values[i])}dest.append(d);if(!loading)update()}
 let loading=true;const key='ascon.receipts.v1',tickets=$('tickets');
 function bill(id='',kg=''){
 const line=document.createElement('div');line.innerHTML='<label><span></span><input type="text" placeholder="번호 선택 입력" maxlength="40"></label><label>순중량 (t)<input type="number" placeholder="0.000" step="0.001" min="0.001" inputmode="decimal"></label><button>삭제</button><small></small>';
@@ -30,8 +42,37 @@ const [a,b]=line.querySelectorAll('input');a.value=id;b.value=kg;
 line.querySelector('button').onclick=()=>{if((a.value||b.value)&&!confirm('이 송장을 삭제할까요?'))return;line.remove();if(!tickets.children.length)bill();update()};tickets.append(line);return b}
 const vals=d=>[...d.querySelectorAll('input')].map(x=>x.value);
 function save(){
-try{localStorage.setItem(key,JSON.stringify({conditions:['density','rate','cap'].map(k=>$(k).value),sections:[...rows.children].map(d=>({direct:d.querySelector('input').disabled,values:vals(d)})),bills:[...tickets.children].map(vals)}));$('saveinfo').textContent='이 브라우저에만 자동 저장됩니다. 공용 기기에서는 사용 후 새 작업을 누르세요.'}
+try{localStorage.setItem(key,JSON.stringify({conditions:['density','rate','cap'].map(k=>$(k).value),sections:[...rows.children].map(d=>({direct:d.querySelector('input').disabled,values:vals(d)})),bills:[...tickets.children].map(vals),tail:[...remaining.children].map(d=>({direct:d.querySelector("input").disabled,values:vals(d)})),paver:$("paver").value,road:$("road").value,mode:!$("finish").hidden}));$('saveinfo').textContent='이 브라우저에만 자동 저장됩니다. 공용 기기에서는 사용 후 새 작업을 누르세요.'}
 catch{$('saveinfo').textContent='저장할 수 없습니다. 창을 닫기 전에 결과를 복사하세요.'}}
+
+const remaining=$('remaining');let orderText='';
+function displayMode(on){$('finish').hidden=!on;$('plan').hidden=on;$('tabA').setAttribute('aria-pressed',!on);$('tabB').setAttribute('aria-pressed',on)}
+$('tabA').onclick=()=>{displayMode(false);update()};$('tabB').onclick=()=>{displayMode(true);update()};
+$('more').onclick=()=>{append(false,null,remaining);remaining.lastChild.querySelector('input').focus()};
+$('demo').onclick=()=>{if((vals(remaining).some(Boolean)||$('paver').value||$('road').value)&&!confirm('남은 구간과 피니셔 잔량, 운송 중 물량을 예시로 바꿀까요? 밀도와 적재량은 유지합니다.'))return;
+remaining.replaceChildren();$('paver').value=3;$('road').value=10;append(false,{direct:false,values:[35,6,'',5]},remaining)};
+function calcTail(){
+let a=0,v=0,bad='',lines=[];const rho=$('density').valueAsNumber,cap=$('cap').valueAsNumber,p=$('paver').valueAsNumber,m=$('road').valueAsNumber;
+$('rho2').value=$('density').value;$('cap2').value=$('cap').value;
+[...remaining.children].forEach((d,i)=>{
+const name='잔여 구간 '+(i+1);d.querySelector('h2').textContent=name;d.querySelectorAll('button')[1].hidden=remaining.children.length===1;
+let inputs=[...d.querySelectorAll('input:enabled')],tip=d.querySelector('small');inputs[0].min=0;
+if(inputs.some(x=>!x.validity.valid)){bad ||= name+'의 치수를 확인하세요.';tip.textContent='';return}
+let x=inputs.map(k=>k.valueAsNumber),h=x.pop(),area=x.reduce((u,y)=>u*y);a+=area;v+=area*h/100;tip.textContent=num(area)+' ㎡　/　'+num(area*h/100)+' ㎥';lines.push(name+'　'+num(area)+' ㎡ × '+h+' cm')
+});
+const ok=k=>$(k).validity.valid;
+if(!ok('density')||!ok('cap'))bad ||= '밀도와 회당 적재량을 확인하세요.';
+if(!ok('paver')||!ok('road'))bad ||= '피니셔 잔량과 운송 중 물량은 없으면 0, 있으면 톤 단위로 소수 셋째 자리까지 입력하세요.';
+const kg=Math.round(Number((v*rho*1000).toPrecision(14))),diff=kg-Math.round(p*1000)-Math.round(m*1000),buy=Math.max(0,diff)/1000,extra=Math.max(0,-diff)/1000,n=Math.ceil(+(buy/cap).toFixed(12)),last=n?buy-(n-1)*cap:0;
+if(![n,kg,diff].every(Number.isSafeInteger))bad ||= '숫자를 확인하세요.';
+$('msg2').textContent=bad||(extra?'추가 주문이 필요 없고 '+num(extra)+'톤이 남을 것으로 예상됩니다.':buy?'':'현재 물량으로 충당됩니다.');
+$('order').textContent=bad?'—':num(buy);
+const amounts=[a,kg/1000,p,m,extra,n,last];
+['leftArea','need','hopper','moving','excess','trips','final'].forEach((id,i)=>{$(id).textContent=bad?'—':i===5?n+' 회':num(amounts[i])+(i?' t':' ㎡')});
+$('manual2').hidden=true;$('copy2').disabled=!!bad;$('copy2').textContent='결과 복사';
+orderText=['실측 추가 주문량 '+num(buy)+' t',...lines,'밀도 '+rho+' t/㎥, 적재량 '+cap+' t/회',...[...$('finish').querySelectorAll('li')].map(l=>l.firstChild.textContent+' '+l.lastChild.textContent)].join('\n');
+}
+$('copy2').onclick=async()=>{try{await navigator.clipboard.writeText(orderText);$('copy2').textContent='복사 완료'}catch{let m=$('manual2');m.hidden=false;m.value=orderText;m.select()}};
 function update(){
 let area=0,vol=0,notes=[],error='',rho=$('density').valueAsNumber,rate=$('rate').valueAsNumber,cap=$('cap').valueAsNumber;
 [...rows.children].forEach((d,i)=>{
@@ -39,7 +80,7 @@ const name='구간 '+(i+1);d.querySelector('h2').textContent=name;d.querySelecto
 let a=[...d.querySelectorAll('input:enabled')],small=d.querySelector('small');if(a.some(n=>!n.validity.valid)){error ||= name+'의 치수를 양수로 입력하세요.';small.textContent='치수를 확인하세요.';return}
 let z=a.map(n=>n.valueAsNumber),h=z.pop(),m=z.reduce((x,y)=>x*y),v=m*h/100;area+=m;vol+=v;small.textContent=num(m)+' ㎡　/　'+num(v)+' ㎥';notes.push(name+'　'+z.join(' m × ')+(z.length===1?' ㎡':' m')+' × '+h+' cm')});
 let base=vol*rho,extra=base*rate/100,total=base+extra;
-if(document.querySelector('section > .fields input:invalid')||!Number.isFinite(total))error ||= '밀도와 적재량은 양수, 여유율은 0 이상으로 입력하세요.';
+if(document.querySelector('#plan section > .fields input:invalid')||!Number.isFinite(total))error ||= '밀도와 적재량은 양수, 여유율은 0 이상으로 입력하세요.';
 let count=0,sum=0,ids=new Set(),bad='',details=[];
 const round=x=>Math.round((x+Number.EPSILON)*1000)/1000;
 const target=round(total);
@@ -65,11 +106,11 @@ $('warn').textContent=issue||(over?'목표보다 '+num(over)+'톤 더 들어왔�
 $('manual').hidden=true;$('manual').value='';$('copy').disabled=!!issue;$('copy').textContent='결과 복사';
 const out=[num(area)+' ㎡',num(vol)+' ㎥',num(base)+' t',num(extra)+' t',n+' 회',num(last)+' t'];list.forEach((l,i)=>l.textContent=error||(bad&&i>=4)?'—':out[i]);
 $('note').textContent=issue?'':!n?'남은 운반 물량이 없습니다.':(n>1?num(cap)+'톤씩 '+(n-1)+'회 후 마지막 차 '+num(last)+'톤. ':'')+'추가 주문 전 운송 중인 물량을 확인하세요.';
-result=['아스콘 물량 산출',...notes,'밀도 '+rho+' t/㎥, 여유율 '+rate+'%, 적재량 '+cap+' t/회','목표 물량 '+num(target)+' t',$('balance').textContent,...list.map(l=>l.parentElement.firstChild.textContent+' '+l.textContent),...details].join('\n');save()}
+result=['아스콘 물량 산출',...notes,'밀도 '+rho+' t/㎥, 여유율 '+rate+'%, 적재량 '+cap+' t/회','목표 물량 '+num(target)+' t',$('balance').textContent,...list.map(l=>l.parentElement.firstChild.textContent+' '+l.textContent),...details].join('\n');calcTail();save();$("saved2").textContent=$("saveinfo").textContent}
 $('add').onclick=()=>{append();rows.lastChild.querySelector('input').focus()};
 $('newbill').onclick=()=>{bill().focus();update()};
-function load(state){loading=true;rows.replaceChildren();tickets.replaceChildren();['density','rate','cap'].forEach((k,i)=>$(k).value=(state?.conditions||[2.35,0,25])[i]);if(state){state.sections.forEach(d=>append(false,d));state.bills.forEach(v=>bill(...v))}else {append(true);bill()}loading=false;update()}
-$('reset').onclick=()=>{if(confirm('입력한 구간과 송장을 모두 지우고 예시 값으로 돌아갈까요?'))load(null)};
-document.addEventListener('input',update);
+function load(state){loading=true;rows.replaceChildren();tickets.replaceChildren();['density','rate','cap'].forEach((k,i)=>$(k).value=(state?.conditions||[2.35,0,25])[i]);if(state){state.sections.forEach(d=>append(false,d));state.bills.forEach(v=>bill(...v))}else {append(true);bill()}remaining.replaceChildren();for(let item of state?.tail||[null])append(false,item,remaining);$('paver').value=state?.paver??'';$('road').value=state?.road??'';displayMode(!!state?.mode);loading=false;update()}
+$('reset').onclick=()=>{if(confirm('입력한 구간과 송장, 실측값을 모두 지우고 예시 값으로 돌아갈까요?'))load(null)};
+document.addEventListener('input',e=>{if(e.target.id==='rho2')$('density').value=e.target.value;if(e.target.id==='cap2')$('cap').value=e.target.value;update()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(result);$('copy').textContent='복사 완료'}catch{let m=$('manual');m.hidden=false;m.value=result;m.select();$('copy').textContent='선택 내용 복사'}};let old=null;try{old=JSON.parse(localStorage.getItem(key))}catch{}load(old)
 </script></html>
