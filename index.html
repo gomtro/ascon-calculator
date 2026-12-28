@@ -1,0 +1,41 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="포장 길이, 폭, 두께 또는 면적으로 아스콘 발주량과 덤프트럭 운반 횟수, 마지막 차량 적재량을 계산합니다."><meta property="og:title" content="아스콘 물량 계산기"><meta property="og:description" content="구간별 포장 면적부터 아스콘 톤수와 운반 횟수까지 계산하세요."><title>아스콘 물량 계산기</title>
+<style>
+*{box-sizing:border-box}body{background:#eef2f4;color:#182f42;font:15px/1.5 "Malgun Gothic",sans-serif;letter-spacing:-.035em;margin:0;word-break:keep-all}main{max-width:1010px;padding:4vh 20px;margin:auto}header,.flex,li{display:flex;align-items:center;justify-content:space-between;gap:9px}h1{font-size:clamp(22px,4vw,31px);letter-spacing:-.06em}h2{font-size:18px;margin:0}article{display:grid;grid-template-columns:1.28fr 1fr;gap:18px;align-items:start}section,aside{background:white;padding:26px;border-radius:21px;box-shadow:0 4px 14px #192d4309}aside{background:#132f42;color:white;position:sticky;top:15px}button,input{font:inherit;color:inherit;border:0;border-radius:9px;padding:11px;min-width:0}button{background:#dfe8ed;font-weight:bold;cursor:pointer;font-size:14px}button:hover{filter:brightness(.95)}button:focus-visible,input:focus{outline:2px solid #0ba69e}input{display:block;background:#f6f8fa;border:1px solid #d6dfe5;width:100%;font-size:18px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums}input:invalid{border-color:#ce5424;background:#fff4ec}label{display:block;color:#465d6a;font-weight:bold;font-size:13px}.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:13px 0}[hidden]{display:none!important}.fields:has(>label:first-child[hidden]){grid-template-columns:1fr 1fr}.item{padding:15px 0 7px;border-bottom:1px solid #dce5ec}.item button{font-size:12px;padding:6px 10px;color:#395466;background:#eef4f6}.item button:last-child{color:#9b3923}#add{width:100%;margin:16px 0 26px;color:#096959;background:#def4ef}p,small{color:#526c78;font-size:13px}p{margin:9px 0 0}ul{list-style:none;padding:0}li{margin:12px 0;color:#d2e3ee}b{color:white;font-size:17px}strong{font-size:clamp(34px,5vw,52px);color:#94efd4;letter-spacing:-.05em;overflow-wrap:anywhere}aside span{font-size:22px;color:#94efd4}aside button{background:#94efd4;color:#133447;flex:1}aside button+button{background:#29495d;color:white}hr{border:none;border-bottom:1px solid #456073;margin:20px 0}aside small{color:#c3d6df}aside .flex{margin-top:22px}#warn{color:#ffc599}footer{margin:18px 0;color:#526c78;font-size:13px}svg{width:95px}#manual{width:100%;min-height:150px}button:disabled{opacity:.55;cursor:default}
+@media(max-width:720px){article{grid-template-columns:1fr}main{padding:8px 12px}section,aside{padding:18px}aside{position:static}.fields{gap:6px}input{padding:9px 6px;font-size:16px}label{font-size:12px}.item{padding-top:10px}#add{margin:12px 0 18px}h2{font-size:16px}}
+@media print{body{background:white}button,aside .flex{display:none}article{display:block}section,aside{box-shadow:none;padding:10px;position:static}aside,aside *{background:white!important;color:black!important}.item,aside{break-inside:avoid}}
+</style>
+<main><header><h1>아스콘 물량 계산기</h1><button id="reset">예시 복원</button></header>
+<article><section><h2>포장 구간</h2><p>같은 혼합물을 함께 발주할 구간을 입력하세요.</p>
+<div id="rows"></div><button id="add">＋ 구간 추가</button>
+<h2>공통 조건</h2><div class="fields"><label>밀도 (t/㎥)<input required type="number" inputmode="decimal" min="0.000001" step="any" value="2.35" id="density"></label><label>여유율 (%)<input required type="number" inputmode="decimal" min="0" step="any" value="0" id="rate"></label><label>적재량 (t/회)<input required type="number" inputmode="decimal" min="0.000001" step="any" value="25" id="cap"></label></div>
+<p>다짐 후 두께와 현장 배합에 맞는 밀도를 사용하세요. 설계 물량에 이미 할증이 포함됐다면 중복 적용하지 마세요.</p></section>
+<aside aria-live="polite"><div class="flex" style="margin:0"><h2>예상 발주량</h2><svg viewBox="0 0 105 50" aria-hidden="true"><path d="M3 6H64L59 30H18Z" fill="#91edd4"/><path d="M11 11H56M16 17H55M20 23H54" stroke="#388f84" stroke-width="2"/><path d="M68 9H87L100 25V38H14V33H68Z" fill="#f2c575"/><path d="M73 13H85L94 25H73Z" fill="#193547"/><g fill="#142d3e" stroke="#d5e1eb" stroke-width="4"><circle cx="26" cy="39" r="8"/><circle cx="48" cy="39" r="8"/><circle cx="85" cy="39" r="8"/></g></svg></div>
+<strong id="total"></strong> <span>톤</span><div id="warn"></div>
+<ul><li>포장 면적<b></b></li><li>다짐 후 부피<b></b></li><li>순물량<b></b></li><li>여유분<b></b></li></ul><hr><ul><li>덤프 운반 횟수<b></b></li><li>마지막 차 적재량<b></b></li></ul><small id="note"></small>
+<div class="flex"><button id="copy">결과 복사</button><button onclick="print()">인쇄 / PDF</button></div><textarea id="manual" hidden readonly aria-label="복사할 내용"></textarea></aside></article>
+<footer>순물량(t) = 면적(㎡) × 다짐 두께(cm) ÷ 100 × 밀도(t/㎥)<br>발주량은 여유분을 포함합니다. 운반 횟수는 반올림 전 물량을 기준으로 계산합니다.</footer></main>
+<script>
+const $=id=>document.getElementById(id), rows=$('rows'),num=x=>x.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:3}), list=[...document.querySelectorAll('li b')];let result='';
+function append(example=false){
+const d=document.createElement('div');d.className='item';d.innerHTML='<div class="flex"><h2></h2><div><button>면적 직접 입력</button> <button>삭제</button></div></div><div class="fields"></div><small></small>';
+let direct=false;const fields=d.querySelector('.fields');
+['길이 (m)','폭 (m)','면적 (㎡)','두께 (cm)'].forEach((s,i)=>{fields.insertAdjacentHTML('beforeend','<label>'+s+'<input required type="number" inputmode="decimal" step="any" min="0.000001"></label>');if(example)fields.lastChild.firstElementChild.value=[100,6,600,5][i]});
+const [mode,del]=d.querySelectorAll('button');
+function switchMode(){[...fields.children].forEach((l,i)=>{l.hidden=i===2?!direct:i<2&&direct;l.firstElementChild.disabled=l.hidden});mode.textContent=direct?'길이와 폭 입력':'면적 직접 입력'}
+mode.onclick=()=>{direct=!direct;switchMode();update()};del.onclick=()=>{d.remove();update()};switchMode();rows.append(d);update()}
+function update(){
+let area=0,vol=0,notes=[],error='',rho=$('density').valueAsNumber,rate=$('rate').valueAsNumber,cap=$('cap').valueAsNumber;
+[...rows.children].forEach((d,i)=>{
+const name='구간 '+(i+1);d.querySelector('h2').textContent=name;d.querySelectorAll('button')[1].hidden=rows.children.length===1;
+let a=[...d.querySelectorAll('input:enabled')],small=d.querySelector('small');if(a.some(n=>!n.validity.valid)){error ||= name+'의 치수를 양수로 입력하세요.';small.textContent='치수를 확인하세요.';return}
+let z=a.map(n=>n.valueAsNumber),h=z.pop(),m=z.reduce((x,y)=>x*y),v=m*h/100;area+=m;vol+=v;small.textContent=num(m)+' ㎡　/　'+num(v)+' ㎥';notes.push(name+'　'+z.join(' m × ')+(z.length===1?' ㎡':' m')+' × '+h+' cm')});
+let base=vol*rho,extra=base*rate/100,total=base+extra,n=Math.max(1,Math.ceil(+(total/cap).toFixed(12))),last=total-(n-1)*cap;
+if(document.querySelector('input:enabled:invalid')||!Number.isSafeInteger(n)||!Number.isFinite(total))error ||= '밀도와 적재량은 양수, 여유율은 0 이상으로 입력하세요.';
+$('warn').textContent=error;$('manual').hidden=true;$('copy').disabled=!!error;$('copy').textContent='결과 복사';
+$('total').textContent=error?'—':num(total);
+const out=[num(area)+' ㎡',num(vol)+' ㎥',num(base)+' t',num(extra)+' t',n+' 회',num(last)+' t'];list.forEach((l,i)=>l.textContent=error?'—':out[i]);
+$('note').textContent=error?'':n>1?num(cap)+'톤씩 '+(n-1)+'회 운반 후 마지막에 '+num(last)+'톤을 싣습니다.':'한 번에 운반할 수 있는 물량입니다.';
+result=['아스콘 물량 산출',...notes,'밀도 '+rho+' t/㎥, 여유율 '+rate+'%, 적재량 '+cap+' t/회','발주량 '+num(total)+' t',...list.map(l=>l.parentElement.firstChild.textContent+' '+l.textContent)].join('\n')}
+$('add').onclick=()=>{append();rows.lastChild.querySelector('input').focus()};$('reset').onclick=()=>{rows.replaceChildren();$('density').value=2.35;$('rate').value=0;$('cap').value=25;append(true)};document.addEventListener('input',update);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(result);$('copy').textContent='복사 완료'}catch{let m=$('manual');m.hidden=false;m.value=result;m.select();$('copy').textContent='선택 내용 복사'}};append(true)
+</script></html>
